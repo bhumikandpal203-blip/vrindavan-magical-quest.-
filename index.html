@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vrindavan: The Magical Quest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102b20;color:white;font-family:Arial;text-align:center}
+h2{color:#ffe69a;margin:12px 0}
+#game{width:100%;height:65vh;display:block;background:#315d36;touch-action:none}
+.panel{padding:10px}
+button{background:#e8bd55;border:0;border-radius:12px;padding:14px;margin:5px;font-size:17px;font-weight:bold}
+.controls{display:flex;justify-content:center;gap:12px}
+#message{color:#ffe69a;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>🦚 Vrindavan: The Magical Quest</h2>
+<div class="panel">
+  <div>✨ Feathers: <span id="score">0</span>/5</div>
+  <div id="message">Find the five magical peacock feathers!</div>
+</div>
+<canvas id="game"></canvas>
+<div class="controls">
+<button id="left">⬅️</button>
+<button id="up">⬆️</button>
+<button id="down">⬇️</button>
+<button id="right">➡️</button>
+</div>
+<button onclick="restart()">🔄 Restart Adventure</button>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W,H,x=0,y=0,score=0,keys={};
+let feathers=[];
+let won=false;
+
+function resize(){
+ const r=canvas.getBoundingClientRect();
+ W=canvas.width=r.width;
+ H=canvas.height=r.height;
+ x=W/2;y=H/2;
+}
+function restart(){
+ score=0;won=false;
+ feathers=[
+ [70,90],[W-70,110],[W/2,70],
+ [100,H-100],[W-100,H-110]
+ ];
+ x=W/2;y=H/2;
+ document.getElementById("score").textContent=0;
+ document.getElementById("message").textContent="Find the five magical peacock feathers!";
+ draw();
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#326c3e";ctx.fillRect(0,0,W,H);
+ // jungle trees
+ for(let i=0;i<24;i++){
+ let tx=(i*137)%W,ty=(i*83)%H;
+ ctx.fillStyle="#19492c";
+ ctx.beginPath();ctx.arc(tx,ty,25,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#438b48";
+ ctx.beginPath();ctx.arc(tx-5,ty-8,16,0,Math.PI*2);ctx.fill();
+ }
+ // golden path
+ ctx.strokeStyle="#c5a46b";ctx.lineWidth=65;
+ ctx.beginPath();ctx.moveTo(0,H*.55);
+ ctx.quadraticCurveTo(W*.5,H*.8,W,H*.45);ctx.stroke();
+ // temple
+ ctx.fillStyle="#e5ad50";
+ ctx.fillRect(W/2-40,15,80,65);
+ ctx.beginPath();ctx.moveTo(W/2-55,15);
+ ctx.lineTo(W/2, -5);ctx.lineTo(W/2+55,15);ctx.fill();
+ ctx.fillStyle="#6b321d";
+ ctx.fillRect(W/2-12,45,24,35);
+ ctx.fillStyle="white";ctx.font="12px Arial";
+ ctx.fillText("VRINDAVAN TEMPLE",W/2-55,95);
+ // feathers
+ feathers.forEach(([a,b])=>{
+ ctx.font="30px Arial";ctx.fillText("🦚",a-15,b+10);
+ });
+ // explorer
+ ctx.font="35px Arial";ctx.fillText("🧒",x-17,y+12);
+ ctx.font="18px Arial";ctx.fillText("🪈",x+12,y-18);
+ if(won){
+ ctx.fillStyle="#102b20";ctx.fillRect(10,H/2-45,W-20,90);
+ ctx.fillStyle="#ffe69a";ctx.font="bold 20px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("🌸 QUEST COMPLETED! 🌸",W/2,H/2);
+ ctx.font="14px Arial";
+ ctx.fillText("You found all five magical feathers!",W/2,H/2+25);
+ ctx.textAlign="left";
+ }
+}
+function update(){
+ if(won)return;
+ if(keys.left)x-=3;
+ if(keys.right)x+=3;
+ if(keys.up)y-=3;
+ if(keys.down)y+=3;
+ x=Math.max(15,Math.min(W-15,x));
+ y=Math.max(15,Math.min(H-15,y));
+ feathers=feathers.filter(([a,b])=>{
+ if(Math.hypot(x-a,y-b)<35){
+ score++;
+ document.getElementById("score").textContent=score;
+ return false;
+ }
+ return true;
+ });
+ if(score===5){
+ won=true;
+ document.getElementById("message").textContent="Wonderful! Your magical quest is complete!";
+ }
+ draw();
+ requestAnimationFrame(update);
+}
+["left","right","up","down"].forEach(k=>{
+ let b=document.getElementById(k);
+ b.onpointerdown=e=>{e.preventDefault();keys[k]=true};
+ b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=false;
+});
+window.onkeydown=e=>{
+ if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))
+ keys[e.key.replace("Arrow","").toLowerCase()]=true;
+};
+window.onkeyup=e=>{
+ if(e.key.startsWith("Arrow"))
+ keys[e.key.replace("Arrow","").toLowerCase()]=false;
+};
+window.onresize=()=>{resize();restart()};
+resize();restart();update();
+</script>
+</body>
+</html>
