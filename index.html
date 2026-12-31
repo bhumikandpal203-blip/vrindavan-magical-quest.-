@@ -133,4 +133,25 @@ window.onresize=()=>{resize();restart()};
 resize();restart();update();
 </script>
 </body>
-</html>
+</html
+<button onclick="level2()" style="position:fixed;top:70px;right:15px;z-index:999;padding:12px 18px;background:#ff9800;color:white;border:none;border-radius:25px;font-size:16px;font-weight:bold;">Level 2 ➡️</button>
+
+<div id="level2box" style="display:none;position:fixed;inset:0;background:linear-gradient(#87ceeb,#e0f7fa);z-index:998;text-align:center;padding-top:80px;">
+  <h1 style="color:#006064;">🌊 Level 2: यमुना किनारा</h1>
+  <p style="font-size:20px;">कृष्ण यमुना किनारे पहुँच गए!<br>अब 5 कमल के फूल 🪷 इकट्ठा करो</p>
+  <div style="font-size:50px;margin:30px;">
+    <span onclick="this.style.opacity=0.2;score2()">🪷</span>
+    <span onclick="this.style.opacity=0.2;score2()">🪷</span>
+    <span onclick="this.style.opacity=0.2;score2()">🪷</span>
+    <span onclick="this.style.opacity=0.2;score2()">🪷</span>
+    <span onclick="this.style.opacity=0.2;score2()">🪷</span>
+  </div>
+  <h2 id="score2text">Score: 0 / 5</h2>
+  <button onclick="document.getElementById('level2box').style.display='none'" style="padding:10px 20px;border-radius:20px;">⬅️ Level 1 par wapas</button>
+</div>
+
+<script>
+let s2=0;
+function level2(){document.getElementById('level2box').style.display='block';}
+function score2(){s2++;document.getElementById('score2text').innerText='Score: '+s2+' / 5';if(s2==5)alert('🎉 बधाई हो! तुम Level 2 जीत गए!');}
+</script>
